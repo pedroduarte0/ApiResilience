@@ -80,10 +80,13 @@ namespace ApiClient
                     // See: https://www.pollydocs.org/strategies/circuit-breaker.html
                     builder.AddCircuitBreaker(new HttpCircuitBreakerStrategyOptions
                     {
-                        // Customize and configure the circuit breaker logic.
+                        // Circuit breaker with customized options:
+                        // The circuit will break if more than 20% of actions result in handled exceptions,
+                        // within any 10-second sampling duration, and at least 3 actions are processed.
                         SamplingDuration = TimeSpan.FromSeconds(10),
                         FailureRatio = 0.2,
                         MinimumThroughput = 3,
+                        BreakDuration = TimeSpan.FromSeconds(30),
                         ShouldHandle = static args =>
                         {
                             return ValueTask.FromResult(args is

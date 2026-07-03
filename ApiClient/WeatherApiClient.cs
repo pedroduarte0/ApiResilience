@@ -7,10 +7,26 @@ namespace ApiClient
     {
         private readonly HttpClient _httpClient;
 
-        public WeatherApiClient(HttpClient httpClient)
+        public WeatherApiClient(HttpClient httpClient, IConfiguration configuration)
         {
             _httpClient = httpClient;
-            _httpClient.BaseAddress = new Uri("http://localhost:5098");     // Point to ApiServer (see its launchsettings.json)
+
+            var envEndpoint = Environment.GetEnvironmentVariable("services__apiserver__http__0");
+            string apiServerEndpoint;
+            if (!string.IsNullOrWhiteSpace(envEndpoint))
+            {
+                apiServerEndpoint = envEndpoint;
+            }
+            else
+            {
+                //apiServerEndpoint = configuration["ApiserverEndpoint"];
+                //if (string.IsNullOrWhiteSpace(apiServerEndpoint))
+                //{
+                    apiServerEndpoint = "http://localhost:5098";
+                //}
+            }
+
+            _httpClient.BaseAddress = new Uri(apiServerEndpoint);
         }
 
         public async Task<IEnumerable<WeatherDto>> GetWeatherAsync()

@@ -7,6 +7,11 @@ namespace ApiClient
     {
         private readonly HttpClient _httpClient;
 
+        private static readonly JsonSerializerOptions _jsonOptions = new()
+        {
+            PropertyNameCaseInsensitive = true
+        };
+
         public WeatherApiClient(HttpClient httpClient)
         {
             _httpClient = httpClient;
@@ -19,10 +24,8 @@ namespace ApiClient
             response.EnsureSuccessStatusCode();
 
             var content = await response.Content.ReadAsStringAsync();
-            return JsonSerializer.Deserialize<IEnumerable<WeatherDto>>(content, new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true
-            }) ?? throw new InvalidOperationException("Deserialization failed");
+            return JsonSerializer.Deserialize<IEnumerable<WeatherDto>>(content, _jsonOptions)
+                ?? throw new InvalidOperationException("Deserialization failed");
         }
     }
 }
